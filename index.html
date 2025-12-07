@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>آخر تسجيل</title>
+
+  <style>
+    /* ========== RESET + GLOBAL ========== */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: #050608; color: #f5f5f5; line-height: 1.7; }
+    a { color: #ff4b4b; text-decoration: none; } a:hover { text-decoration: none; }
+    .page { max-width: 1400px; width: 100%; margin: 0 auto; padding: 32px 16px 64px; }
+
+    /* ========== شريط المستخدم (Dropdown) - التعديل الجديد ========== */
+    .user-bar { 
+      display: flex; 
+      justify-content: space-between; /* هذا يجعل العناصر تتوزع (واحد يمين وواحد شمال) */
+      align-items: center; 
+      background: #0c0c0c; 
+      padding: 10px 24px; 
+      border-bottom: 1px solid rgba(255,255,255,0.05); 
+      font-size: 14px; 
+      color: #ccc; 
+      position: relative; 
+      z-index: 100; 
+    }
+    
+    /* الجزء اليمين (من نحن) */
+    .about-btn-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: 0.3s;
+      background: rgba(255, 255, 255, 0.03); /* خلفية شفافة خفيفة */
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .about-btn-container:hover {
+      background: #ff3333;
+      border-color: #ff3333;
+      color: #fff;
+    }
+    .about-icon svg { width: 20px; height: 20px; fill: currentColor; }
+    .about-label { font-weight: bold; font-size: 13px; }
+
+    /* الجزء الشمال (البروفايل) */
+    .user-info-group { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+    .welcome-text { font-size: 13px; color: #ddd; }
+    
+    .profile-icon-btn { width: 40px; height: 40px; border-radius: 50%; background: #15171f; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; color: #fff; transition: 0.3s; }
+    .profile-icon-btn:hover { background: #ff3333; border-color: #ff3333; }
+    .profile-icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* القائمة المنسدلة */
+    .dropdown-menu { position: absolute; top: 65px; left: 20px; background: #111; border: 1px solid #333; border-radius: 12px; width: 200px; box-shadow: 0 10px 30px rgba(0,0,0,0.9); display: none; flex-direction: column; overflow: hidden; z-index: 101; }
+    .dropdown-menu.show { display: flex; animation: fadeIn 0.2s ease-out; }
+    .dropdown-item { padding: 12px 16px; color: #eee; text-decoration: none; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); transition: 0.2s; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: #1f1f1f; color: #ff3333; text-decoration: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ========== الهيدر ========== */
+    .hero-with-bg { position: relative; background: url('images/Gemini_Generated_Image_s59qb5s59qb5s59q.jpg') center/cover no-repeat; border-radius: 20px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.65); max-width: 1300px; width: 100%; margin: 0 auto 32px; padding: 40px 24px; text-align: center; }
+    .hero-with-bg::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(42,0,0,0.85), rgba(5,6,8,0.96)), rgba(0,0,0,0.4); backdrop-filter: blur(2px); }
+    .hero-with-bg * { position: relative; z-index: 2; }
+    .hero-subtitle { margin-top: 20px; font-size: 18px; color: #e0e0e0; }
+    .bloody-text { font-weight: 600; background: linear-gradient(to left, #ff3333 50%, #e0e0e0 50%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: bleed 4s linear infinite alternate; }
+    @keyframes bleed { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+    .scary-title { font-size: 48px; text-align: center; color: #ff2222; position: relative; font-family: "Creepster", sans-serif; letter-spacing: 3px; margin-bottom: 20px; animation: glitch 2.5s infinite alternate; text-shadow: 0 0 4px rgba(255, 0, 0, 0.8), 2px 0 6px rgba(0, 255, 255, 0.4); }
+    @keyframes glitch { 0% { transform: translate(0); } 20% { transform: translate(-1px, 1px); } 40% { transform: translate(1px, -1px); } 60% { transform: translate(0.5px, 0); } 80% { transform: translate(-0.5px, 0); } 100% { transform: translate(0); } }
+    .rec-indicator { display: inline-flex; align-items: center; gap: 6px; margin-top: -6px; margin-bottom: 8px; font-size: 12px; color: #ff7777; opacity: 0.95; }
+    .rec-indicator .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff3333; box-shadow: 0 0 12px rgba(255,50,50,0.9); animation: recBlink 1s infinite; }
+    @keyframes recBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.1; } }
+
+    /* ========== كارت قصص رعب +18 ========== */
+    .horror18-section { max-width: 340px; width: 100%; margin: 0 auto 30px 0; background: transparent; box-shadow: none; padding: 0; }
+    .h18-card-link { display: block; position: relative; width: 100%; margin: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.8); transition: 0.3s; text-decoration: none; }
+    .h18-card-link:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 18px 40px rgba(0,0,0,1), 0 0 25px rgba(255,0,0,0.6); }
+    .h18-img-wrapper { position: relative; width: 100%; padding-top: 125%; }
+    .h18-img-wrapper img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
+    .h18-badge { position: absolute; top: 10px; left: 10px; background: #ff0000; color: #fff; font-weight: 900; padding: 4px 8px; border-radius: 6px; font-size: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.5); z-index: 2; }
+    .h18-hover-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; z-index: 3; padding: 20px; text-align: center; }
+    .h18-card-link:hover .h18-hover-overlay { opacity: 1; }
+    .h18-warning-text { color: #ff3333; font-size: 16px; font-weight: bold; line-height: 1.5; text-shadow: 0 0 10px rgba(255,0,0,0.5); }
+
+    /* ========== باقي الأقسام ========== */
+    .section { background: #0e1014; border-radius: 18px; padding: 24px 32px; margin: 0 auto 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); max-width: 1300px; width: 100%; }
+    .section-title { font-size: 22px; margin-bottom: 10px; color: #ffffff; }
+    .section-text { color: #d5d5d5; font-size: 15px; }
+    .section-visitor { position: relative; overflow: hidden; background: radial-gradient(circle at top, #280000, #050608); border-radius: 20px; border: 1px solid rgba(255, 80, 80, 0.18); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85); max-width: 1300px; margin: 0 auto 20px; padding: 24px 32px; }
+    .contact-form { margin-top: 22px; max-width: 600px; margin-left: auto; margin-right: auto; display: flex; flex-direction: column; gap: 14px; }
+    .contact-form input, .contact-form textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #ff4444; background: #0d0f12; color: #ffffff; font-size: 14px; }
+    .contact-form button { margin-top: 4px; background: #ff3333; padding: 10px 20px; border-radius: 999px; border: none; color: #ffffff; font-weight: bold; cursor: pointer; transition: 0.3s; }
+    .contact-form button:hover { background: #ff1111; }
+    .social-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 10px; padding: 0; }
+    .social-btn { display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; border-radius: 50%; background: #15171f; border: 1px solid rgba(255,255,255,0.1); color: #ccc; transition: 0.3s; }
+    .social-btn svg { width: 20px; height: 20px; fill: currentColor; }
+    .social-btn:hover { transform: translateY(-3px); color: #fff; }
+    .social-btn.fb:hover { background: #1877F2; border-color: #1877F2; } 
+    .social-btn.yt:hover { background: #FF0000; border-color: #FF0000; } 
+    .social-btn.tt:hover { background: #000000; border-color: #ffffff; } 
+    .social-btn.tg:hover { background: #229ED9; border-color: #229ED9; } 
+
+    /* عداد التقييمات والزر */
+    #ratingCounter { position: fixed; bottom: 80px; left: 24px; font-size: 14px; background: #0d0f12; padding: 6px 14px; border-radius: 999px; border: 1px solid #ff3333; color: #fff; box-shadow: 0 6px 15px rgba(255,50,50,0.3); z-index: 9998; opacity: 0; visibility: hidden; transition: opacity 0.6s ease; }
+    #ratingCounter.pop { animation: ratingPop 0.3s ease-out; }
+    @keyframes ratingPop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    .rating-fab { position: fixed; bottom: 24px; left: 24px; padding: 10px 18px; border-radius: 999px; border: none; background: #ff3333; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.7); z-index: 9998; }
+    
+    /* مودال موحد */
+    .modal-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 9999; }
+    .modal-overlay.show { display: flex; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(4px); }
+    .modal-inner { position: relative; max-width: 600px; width: 95%; background: #08090d; border-radius: 20px; padding: 30px; box-shadow: 0 20px 60px rgba(0,0,0,1); border: 1px solid rgba(255,80,80,0.3); animation: slideUp 0.3s ease-out; }
+    @keyframes slideUp { from{transform:translateY(20px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+    .modal-close { position: absolute; top: 15px; left: 20px; border: none; background: transparent; color: #888; font-size: 24px; cursor: pointer; transition: 0.3s; }
+    .modal-close:hover { color: #ff3333; }
+    .contact-form select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #ff4444; background: #0d0f12; color: #ffffff; font-size: 14px; }
+    
+    /* تنسيق خاص لنص من نحن */
+    .about-text { line-height: 1.9; color: #ddd; font-size: 16px; text-align: center; }
+    .about-highlight { color: #ff3333; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+
+  <div class="user-bar">
+    
+    <div class="about-btn-container" id="aboutBtn" title="من نحن">
+      <div class="about-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eyeglasses" viewBox="0 0 16 16">
+          <path d="M4 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4m2.625.547a3 3 0 0 0-5.584.953H.5a.5.5 0 0 0 0 1h.541A3 3 0 0 0 7 8a1 1 0 0 1 2 0 3 3 0 0 0 5.959.5h.541a.5.5 0 0 0 0-1h-.541a3 3 0 0 0-5.584-.953A2 2 0 0 0 8 6c-.532 0-1.016.208-1.375.547M14 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/>
+        </svg>
+      </div>
+      <span class="about-label">من نحن</span>
+    </div>
+
+    <div class="user-section-left">
+      <div class="user-info-group" id="userMenuTrigger">
+        <span class="welcome-text" id="welcomeMsg">جاري التحميل...</span>
+        <div class="profile-icon-btn" id="profileIconContainer">
+          </div>
+      </div>
+      
+      <div class="dropdown-menu" id="userDropdown">
+        <a href="profile.html" class="dropdown-item">👤 الملف الشخصي</a>
+        <a href="dashboard.html" class="dropdown-item" id="dashItem" style="display:none;">⚙️ لوحة التحكم</a>
+        <div class="dropdown-item" id="logoutItem">🚪 تسجيل الخروج</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page">
+    <header class="hero hero-with-bg">
+      <h1 class="scary-title">آخر تسجيل</h1>
+      <div class="rec-indicator"><span class="dot"></span><span class="rec-text">REC</span></div>
+      <p class="hero-subtitle">
+        <span class="bloody-text">خلف كل باب مغلق قصة لا يجرؤ أحد على روايتها... إلا نحن.</span>
+      </p>
+    </header>
+
+    <section class="horror18-section">
+      <a href="h18-stories.html" class="h18-card-link">
+        <div class="h18-img-wrapper">
+          <img src="images/Gemini_Generated_Image_dt2ou7dt2ou7dt2o.jpg" alt="قصص رعب +18">
+          <div class="h18-badge">+18</div>
+          <div class="h18-hover-overlay">
+            <p class="h18-warning-text">⚠️ تحذير: المحتوى صادم<br>اضغط للدخول</p>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <section class="section section-visitor">
+      <h2 class="section-title visitor-title">رسالة إلى الزائر</h2>
+      <p class="section-text visitor-text">
+        لو عشت قصة رعب لسه مش قادر تنساها، وعايز نحولها لسرد صوتي قوي...<br>
+        ابعتلنا قصتك، واطمن… هويتك في أمان.
+      </p>
+      <form class="contact-form" action="https://formspree.io/f/xgvjgzek" method="POST">
+        <label>بريدك الإلكتروني (اختياري): <input type="email" name="email" placeholder="لو حابب نرد عليك…"></label>
+        <label>قصتك: <textarea name="message" required placeholder="اكتب تجربتك..."></textarea></label>
+        <button type="submit">إرسال الرسالة</button>
+      </form>
+    </section>
+
+    <section class="social" style="margin-top:20px;text-align:center;">
+      <h2 class="section-title">تابع “آخر تسجيل”</h2>
+      <ul class="social-list">
+        <li><a href="#" class="social-btn fb"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16"><path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/></svg></a></li>
+        <li><a href="#" class="social-btn yt"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-youtube" viewBox="0 0 16 16"><path d="M8.051 1.999h.089c.822.003 4.987.033 6.11.335a2.01 2.01 0 0 1 1.415 1.42c.101.38.172.883.22 1.402l.01.104.022.26.008.104c.065.914.073 1.77.074 1.957v.075c-.001.194-.01 1.108-.082 2.06l-.008.105-.009.104c-.05.572-.124 1.14-.235 1.558a2.01 2.01 0 0 1-1.415 1.42c-1.16.312-5.569.334-6.18.335h-.142c-.309 0-1.587-.006-2.927-.052l-.17-.006-.087-.004-.171-.007-.171-.007c-1.11-.049-2.167-.128-2.654-.26a2.01 2.01 0 0 1-1.415-1.419c-.111-.417-.185-.986-.235-1.558L.09 9.82l-.008-.104A31 31 0 0 1 0 7.68v-.123c.002-.215.01-.958.064-1.778l.007-.103.003-.052.008-.104.022-.26.01-.104c.048-.519.119-1.023.22-1.402a2.01 2.01 0 0 1 1.415-1.42c.487-.13 1.544-.21 2.654-.26l.17-.007.172-.006.086-.003.171-.007A100 100 0 0 1 7.858 2zM6.4 5.209v4.818l4.157-2.408z"/></svg></a></li>
+        <li><a href="#" class="social-btn tt"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-tiktok" viewBox="0 0 16 16"><path d="M9 0h1.98c.144.715.54 1.617 1.235 2.512C12.895 3.389 13.797 4 15 4v2c-1.753 0-3.07-.814-4-1.829V11a5 5 0 1 1-5-5v2a3 3 0 1 0 3 3z"/></svg></a></li>
+        <li><a href="#" class="social-btn tg"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-telegram" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.287 5.906q-1.168.486-4.666 2.01-.567.225-.595.442c-.03.243.275.339.69.47l.175.055c.408.133.958.288 1.243.294q.39.01.868-.32 3.269-2.206 3.374-2.23c.05-.012.12-.026.166.016s.042.12.037.141c-.03.129-1.227 1.241-1.846 1.817-.193.18-.33.307-.358.336a8 8 0 0 1-.188.186c-.38.366-.664.64.015 1.088.327.216.589.393.85.571.284.194.568.387.936.629q.14.092.27.187c.331.236.63.448.997.414.214-.02.435-.22.547-.82.265-1.417.786-4.486.906-5.751a1.4 1.4 0 0 0-.013-.315.34.34 0 0 0-.114-.217.53.53 0 0 0-.31-.093c-.3.005-.763.166-2.984 1.09"/></svg></a></li>
+      </ul>
+    </section>
+  </div>
+
+  <p id="ratingCounter">⭐ <span id="ratingCountNumber"></span></p>
+  <button id="ratingFab" class="rating-fab">🩸 تقييمك يهمّنا</button>
+
+  <div id="ratingModal" class="modal-overlay">
+    <div class="modal-backdrop"></div>
+    <div class="modal-inner">
+      <button class="modal-close" id="ratingClose">✕</button>
+      <h2 class="section-title" style="margin-bottom:6px;">قيّم موقع “آخر تسجيل”</h2>
+      <form id="popupRatingForm" class="contact-form">
+        <label>تقييمك: <select id="popupRatingValue" name="rating" required><option value="">اختر...</option><option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option><option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option></select></label>
+        <label>رأيك: <textarea id="popupRatingComment" name="comment" placeholder="اكتب رأيك..."></textarea></label>
+        <button type="submit">إرسال التقييم</button>
+        <p id="popupRatingMessage" style="margin-top:10px;font-size:14px;color:#9be29b;display:none;">شكراً!</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="aboutModal" class="modal-overlay">
+    <div class="modal-backdrop"></div>
+    <div class="modal-inner" style="border-color: #fff;">
+      <button class="modal-close" id="aboutClose">✕</button>
+      <h2 class="section-title" style="margin-bottom:20px; text-align:center; color:#ff3333;">من نحن؟ 👁️</h2>
+      <div class="about-text">
+        <p>نحن لسنا مجرد رواة... نحن أرشيف للجانب المظلم.</p>
+        <p style="margin:15px 0;">فريقنا يجمع اعترافات وأسراراً حقيقية لم تخرج إلا من أصحابها، لنعيد صياغتها لكم (صوتاً، وكتابةً، ومشاهد).</p>
+        <p>نستخدم <span class="about-highlight">الذكاء الاصطناعي</span> فقط لتجسيد الكابوس بصرياً، أما الأصوات...</p>
+        <p class="about-highlight" style="margin-top:10px; font-size:18px;">... فهي مجهولة، وستبقى كذلك للأبد.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc, setDoc, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBfs6I2_EDIVi5miIVVD11eowjesjoQs2o",
+      authDomain: "a5er-tasgeel.firebaseapp.com",
+      projectId: "a5er-tasgeel",
+      storageBucket: "a5er-tasgeel.firebasestorage.app",
+      messagingSenderId: "239464150088",
+      appId: "1:239464150088:web:71a7288812dcfefc9c147d",
+      measurementId: "G-ZJRXVJG9JQ"
+    };
+
+    const ADMIN_EMAIL = "ahmed.altayeb01000@gmail.com";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // عناصر القائمة العلوية
+    const userMenuTrigger = document.getElementById("userMenuTrigger");
+    const welcomeMsg = document.getElementById("welcomeMsg");
+    const profileIconContainer = document.getElementById("profileIconContainer");
+    const userDropdown = document.getElementById("userDropdown");
+    const dashItem = document.getElementById("dashItem");
+    const logoutItem = document.getElementById("logoutItem");
+
+    const iconLoggedIn = `<svg viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/></svg>`;
+    const iconGuest = `<svg viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1zM4.97 3.03a.75.75 0 0 0-1.06 1.06L6.94 7.12l-1.97 1.97a.75.75 0 1 0 1.06 1.06L8 8.18l1.97 1.97a.75.75 0 1 0 1.06-1.06L9.06 7.12l1.97-1.97a.75.75 0 1 0-1.06-1.06L8 6.06 6.03 4.09 4.97 3.03z"/></svg>`;
+
+    let isUserLoggedIn = false;
+
+    // التحكم في القائمة
+    userMenuTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isUserLoggedIn) { userDropdown.classList.toggle("show"); } else { window.location.href = "login.html"; }
+    });
+    document.addEventListener("click", () => { userDropdown.classList.remove("show"); });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        isUserLoggedIn = true;
+        localStorage.setItem("loggedIn", "true");
+        const fullName = user.displayName || user.email.split('@')[0];
+        const firstName = fullName.split(' ')[0];
+        welcomeMsg.innerHTML = `مرحباً بك يا <span style="color:#ff3333;font-weight:bold;">${firstName}</span> في آخر تسجيل`;
+        profileIconContainer.innerHTML = iconLoggedIn;
+        profileIconContainer.style.background = "#15171f";
+        if (user.email === ADMIN_EMAIL) { dashItem.style.display = "flex"; } else { dashItem.style.display = "none"; }
+        logoutItem.onclick = () => { signOut(auth).then(() => { localStorage.removeItem("loggedIn"); window.location.href = "index.html"; }); };
+        loadUserRating(user.uid);
+      } else {
+        isUserLoggedIn = false;
+        localStorage.removeItem("loggedIn");
+        welcomeMsg.innerHTML = "غير مسجّل الدخول";
+        profileIconContainer.innerHTML = iconGuest;
+        profileIconContainer.style.background = "#330000";
+      }
+    });
+
+    async function updateRatingCounter(animate=true) {
+      const counter = document.getElementById("ratingCounter");
+      const numSpan = document.getElementById("ratingCountNumber");
+      if(!counter) return;
+      try {
+        const snap = await getDocs(collection(db, "siteRatings"));
+        const total = snap.size;
+        numSpan.textContent = total.toLocaleString("en-US");
+        counter.style.visibility = "visible"; counter.style.opacity = "1";
+      } catch(e){ console.error(e); }
+    }
+    updateRatingCounter(false);
+
+    async function loadUserRating(uid) {
+      const form = document.getElementById("popupRatingForm"); if(!form) return;
+      try {
+        const snap = await getDoc(doc(db, "siteRatings", uid));
+        if(snap.exists()) {
+          const val = document.getElementById("popupRatingValue");
+          const msg = document.getElementById("popupRatingMessage");
+          if(val) { val.value = snap.data().rating; val.disabled=true; }
+          if(msg) { msg.textContent = "لقد قيّمت الموقع مسبقاً ⭐"; msg.style.display="block"; }
+        }
+      } catch(e){}
+    }
+
+    // منطق المودال (تقييم + من نحن)
+    const ratingFab = document.getElementById("ratingFab");
+    const ratingModal = document.getElementById("ratingModal");
+    const ratingClose = document.getElementById("ratingClose");
+    const aboutBtn = document.getElementById("aboutBtn");
+    const aboutModal = document.getElementById("aboutModal");
+    const aboutClose = document.getElementById("aboutClose");
+
+    // فتح/غلق التقييم
+    if(ratingFab) ratingFab.onclick = () => ratingModal.classList.add("show");
+    if(ratingClose) ratingClose.onclick = () => ratingModal.classList.remove("show");
+    if(ratingModal) ratingModal.onclick = (e) => { if(e.target===ratingModal) ratingModal.classList.remove("show"); };
+
+    // فتح/غلق من نحن
+    if(aboutBtn) aboutBtn.onclick = () => aboutModal.classList.add("show");
+    if(aboutClose) aboutClose.onclick = () => aboutModal.classList.remove("show");
+    if(aboutModal) aboutModal.onclick = (e) => { if(e.target===aboutModal) aboutModal.classList.remove("show"); };
+
+    const rateForm = document.getElementById("popupRatingForm");
+    if(rateForm) {
+      rateForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const val = document.getElementById("popupRatingValue").value;
+        const comm = document.getElementById("popupRatingComment").value;
+        if(!val) return alert("اختر تقييم!");
+        try {
+          const user = auth.currentUser;
+          if(user) {
+             const ref = doc(db, "siteRatings", user.uid);
+             const snap = await getDoc(ref);
+             if(snap.exists()) { await updateDoc(ref, { comment: comm, lastUpdated: serverTimestamp() }); } else { await setDoc(ref, { rating: val, comment: comm, userId: user.uid, createdAt: serverTimestamp() }); updateRatingCounter(true); }
+          } else { await addDoc(collection(db, "siteRatings"), { rating: val, comment: comm, createdAt: serverTimestamp() }); updateRatingCounter(true); }
+          alert("تم حفظ تقييمك!"); ratingModal.classList.remove("show");
+        } catch(err) { console.error(err); }
+      };
+    }
+  </script>
+  <script src="https://cdn.botpress.cloud/webchat/v3.4/inject.js"></script>
+  <script src="https://files.bpcontent.cloud/2025/11/27/22/20251127225403-IQJ9GX5K.js" defer></script>
+</body>
+</html>
